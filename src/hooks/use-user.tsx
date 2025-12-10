@@ -22,31 +22,45 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      setUser(user)
+      console.log('[Auth] Starting getUser...')
 
-      if (user) {
-        const { data: profile, error } = await supabase
-          .from('users')
-          .select('*')
-          .eq('id', user.id)
-          .single()
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser()
+        console.log('[Auth] getUser result:', { user: user?.id, authError })
 
-        if (error) {
-          console.error('Error fetching profile:', error)
-          // If profile doesn't exist, create a basic one for display
-          setProfile({
-            id: user.id,
-            email: user.email || '',
-            full_name: user.email?.split('@')[0] || 'User',
-            role: 'marketing',
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
+        setUser(user)
+
+        if (user) {
+          console.log('[Auth] Fetching profile for user:', user.id)
+          const { data: profile, error } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', user.id)
+            .single()
+
+          console.log('[Auth] Profile result:', { profile, error })
+
+          if (error) {
+            console.error('Error fetching profile:', error)
+            setProfile({
+              id: user.id,
+              email: user.email || '',
+              full_name: user.email?.split('@')[0] || 'User',
+              role: 'marketing',
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+          } else {
+            setProfile(profile)
+          }
         } else {
-          setProfile(profile)
+          console.log('[Auth] No user found')
         }
+      } catch (err) {
+        console.error('[Auth] Unexpected error:', err)
       }
+
+      console.log('[Auth] Setting isLoading to false')
       setIsLoading(false)
     }
 
