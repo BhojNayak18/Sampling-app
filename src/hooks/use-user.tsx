@@ -26,12 +26,26 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setUser(user)
 
       if (user) {
-        const { data: profile } = await supabase
+        const { data: profile, error } = await supabase
           .from('users')
           .select('*')
           .eq('id', user.id)
           .single()
-        setProfile(profile)
+
+        if (error) {
+          console.error('Error fetching profile:', error)
+          // If profile doesn't exist, create a basic one for display
+          setProfile({
+            id: user.id,
+            email: user.email || '',
+            full_name: user.email?.split('@')[0] || 'User',
+            role: 'marketing',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+        } else {
+          setProfile(profile)
+        }
       }
       setIsLoading(false)
     }
@@ -42,12 +56,25 @@ export function UserProvider({ children }: { children: ReactNode }) {
       async (event, session) => {
         setUser(session?.user ?? null)
         if (session?.user) {
-          const { data: profile } = await supabase
+          const { data: profile, error } = await supabase
             .from('users')
             .select('*')
             .eq('id', session.user.id)
             .single()
-          setProfile(profile)
+
+          if (error) {
+            console.error('Error fetching profile:', error)
+            setProfile({
+              id: session.user.id,
+              email: session.user.email || '',
+              full_name: session.user.email?.split('@')[0] || 'User',
+              role: 'marketing',
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+          } else {
+            setProfile(profile)
+          }
         } else {
           setProfile(null)
         }

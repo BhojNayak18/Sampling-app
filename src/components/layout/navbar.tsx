@@ -23,8 +23,38 @@ export function Navbar() {
     (item) => profile && item.roles.includes(profile.role)
   )
 
-  if (isLoading || !profile) {
-    return null
+  if (isLoading) {
+    return (
+      <nav className="border-b bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center">
+            <div className="flex items-center gap-2 font-semibold">
+              <Package className="h-6 w-6 text-primary" />
+              <span>Sample Requests</span>
+            </div>
+            <div className="ml-4 text-sm text-muted-foreground">Loading...</div>
+          </div>
+        </div>
+      </nav>
+    )
+  }
+
+  if (!profile) {
+    return (
+      <nav className="border-b bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between">
+            <div className="flex items-center gap-2 font-semibold">
+              <Package className="h-6 w-6 text-primary" />
+              <span>Sample Requests</span>
+            </div>
+            <Link href="/login">
+              <Button size="sm">Sign In</Button>
+            </Link>
+          </div>
+        </div>
+      </nav>
+    )
   }
 
   return (
